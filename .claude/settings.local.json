@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem \"c:\\\\Users\\\\clini\\\\OneDrive\\\\Documents\\\\Projetos\\\\whansultorio\\\\agendabot\" -Recurse -File | Select-Object -ExpandProperty FullName | ForEach-Object { $_.Replace\\(\"c:\\\\Users\\\\clini\\\\OneDrive\\\\Documents\\\\Projetos\\\\whansultorio\\\\agendabot\\\\\", \"\"\\) } | Sort-Object)"
+    ]
+  }
+}
