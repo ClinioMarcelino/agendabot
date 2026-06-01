@@ -1,5 +1,4 @@
 use axum::{extract::State, http::StatusCode, response::Json};
-use redis::AsyncCommands;
 use serde_json::{json, Value};
 
 use crate::AppState;
@@ -12,7 +11,8 @@ pub async fn health_handler(State(state): State<AppState>) -> (StatusCode, Json<
 
     let redis_ok = {
         let mut conn = state.redis.clone();
-        let result: Result<String, _> = conn.ping().await;
+        let result: Result<String, redis::RedisError> =
+            redis::cmd("PING").query_async(&mut conn).await;
         result.is_ok()
     };
 

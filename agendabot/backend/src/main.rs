@@ -1,25 +1,6 @@
-mod cache;
-mod calendar;
-mod config;
-mod db;
-mod domain;
-mod error;
-mod evolution;
-mod fsm;
-mod http;
-mod reminder;
-
+use agendabot::{AppState, calendar, config, evolution, http, reminder};
 use std::sync::Arc;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt, EnvFilter};
-
-#[derive(Clone)]
-pub struct AppState {
-    pub db: sqlx::PgPool,
-    pub redis: redis::aio::ConnectionManager,
-    pub evolution: Arc<evolution::EvolutionClient>,
-    pub calendar: Arc<calendar::CalendarClient>,
-    pub config: Arc<config::Config>,
-}
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -33,32 +14,32 @@ async fn main() -> anyhow::Result<()> {
     let cfg = config::Config::from_env()?;
     let cfg = Arc::new(cfg);
 
-    let db = sqlx::postgres::PgPoolOptions::new()
+    let db_pool = sqlx::postgres::PgPoolOptions::new()
         .max_connections(10)
         .connect(&cfg.database_url)
         .await?;
 
-    sqlx::migrate!("./migrations").run(&db).await?;
+    sqlx::migrate!("./migrations").run(&db_pool).await?;
     tracing::info!("Migrations executadas com sucesso");
 
     let redis_client = redis::Client::open(cfg.redis_url.clone())?;
     let redis_conn = redis::aio::ConnectionManager::new(redis_client).await?;
 
-    let evolution = Arc::new(evolution::EvolutionClient::new(
+    let evo = Arc::new(evolution::EvolutionClient::new(
         cfg.evolution_base_url.clone(),
         cfg.evolution_api_key.clone(),
         cfg.evolution_instance.clone(),
     ));
 
-    let calendar = Arc::new(
+    let cal: Arc<dyn calendar::CalendarService> = Arc::new(
         calendar::CalendarClient::new(&cfg.google_service_account_key_path).await?,
     );
 
     let state = AppState {
-        db,
+        db: db_pool,
         redis: redis_conn,
-        evolution,
-        calendar,
+        evolution: evo,
+        calendar: cal,
         config: cfg.clone(),
     };
 

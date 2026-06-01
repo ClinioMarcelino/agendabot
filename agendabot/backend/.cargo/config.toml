@@ -1,0 +1,3 @@
+# Sem target-dir fixo — defina via variável de ambiente conforme o ambiente:
+#   Windows PowerShell: $env:CARGO_TARGET_DIR = "C:\cargo-targets\agendabot"
+#   WSL:               CARGO_TARGET_DIR="/home/clinio/cargo-targets/agendabot"

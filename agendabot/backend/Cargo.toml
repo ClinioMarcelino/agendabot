@@ -7,6 +7,10 @@ edition = "2021"
 name = "agendabot"
 path = "src/main.rs"
 
+[[bin]]
+name = "simulador"
+path = "src/bin/simulador.rs"
+
 [dependencies]
 axum = { version = "0.7", features = ["macros", "json"] }
 tokio = { version = "1", features = ["full"] }

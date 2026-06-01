@@ -14,7 +14,71 @@ pub async fn handle_inicio(
     _paciente: &Paciente,
     _state: &AppState,
 ) -> Result<(EstadoConversa, String), AppError> {
-    Ok((EstadoConversa::Menu, templates::BOAS_VINDAS_MENU.to_string()))
+    Ok((
+        EstadoConversa::ColetandoNome,
+        templates::BOAS_VINDAS_PEDIR_NOME.to_string(),
+    ))
+}
+
+pub async fn handle_coletando_nome(
+    texto: &str,
+    paciente: &Paciente,
+    state: &AppState,
+) -> Result<(EstadoConversa, String), AppError> {
+    let nome = texto.trim();
+    if nome.is_empty() {
+        return Ok((
+            EstadoConversa::ColetandoNome,
+            templates::BOAS_VINDAS_PEDIR_NOME.to_string(),
+        ));
+    }
+
+    crate::db::set_dados_temporarios(
+        &state.db,
+        paciente.id,
+        json!({ "nome_temp": nome }),
+    )
+    .await?;
+
+    Ok((EstadoConversa::ColetandoCpf, templates::PEDIR_CPF.to_string()))
+}
+
+pub async fn handle_coletando_cpf(
+    texto: &str,
+    paciente: &Paciente,
+    state: &AppState,
+) -> Result<(EstadoConversa, String), AppError> {
+    let cpf_raw: String = texto.chars().filter(|c| c.is_ascii_digit()).collect();
+
+    if cpf_raw.len() != 11 {
+        return Ok((
+            EstadoConversa::ColetandoCpf,
+            templates::CPF_INVALIDO.to_string(),
+        ));
+    }
+
+    let dados = crate::db::get_dados_temporarios(&state.db, paciente.id).await?;
+    let nome = dados
+        .as_ref()
+        .and_then(|d| d.get("nome_temp"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("Paciente")
+        .to_string();
+
+    // Salva nome + CPF; retorna o paciente_id efetivo (pode trocar se CPF já existe)
+    let paciente_id_efetivo =
+        crate::db::atualizar_nome_e_cpf(&state.db, paciente.id, &nome, &cpf_raw).await?;
+
+    // Atualiza o estado da conversa para o paciente_id correto se houve merge
+    if paciente_id_efetivo != paciente.id {
+        crate::db::set_dados_temporarios(&state.db, paciente_id_efetivo, serde_json::Value::Null)
+            .await
+            .ok();
+    }
+
+    crate::db::limpar_dados_temporarios(&state.db, paciente.id).await.ok();
+
+    Ok((EstadoConversa::Menu, templates::CADASTRO_CONCLUIDO.to_string()))
 }
 
 pub async fn handle_menu(

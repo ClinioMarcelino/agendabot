@@ -22,6 +22,12 @@ pub async fn processar(
 
     match estado {
         EstadoConversa::Inicio => states::handle_inicio(texto, paciente, state).await,
+        EstadoConversa::ColetandoNome => {
+            states::handle_coletando_nome(texto, paciente, state).await
+        }
+        EstadoConversa::ColetandoCpf => {
+            states::handle_coletando_cpf(texto, paciente, state).await
+        }
         EstadoConversa::Menu => states::handle_menu(texto, paciente, state).await,
         EstadoConversa::EscolhendoHorario => {
             states::handle_escolhendo_horario(texto, paciente, state).await

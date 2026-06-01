@@ -8,5 +8,6 @@ pub struct Paciente {
     pub profissional_id: Uuid,
     pub numero_whatsapp: String,
     pub nome: Option<String>,
+    pub cpf: Option<String>,
     pub criado_em: DateTime<Utc>,
 }

@@ -2,6 +2,18 @@ use crate::calendar::Slot;
 use crate::domain::Agendamento;
 use chrono_tz::Tz;
 
+pub const BOAS_VINDAS_PEDIR_NOME: &str =
+    "Olá! Sou o AgendaBot 👋\n\nPara começar, por favor me diga seu *nome completo*:";
+
+pub const PEDIR_CPF: &str =
+    "Obrigado! Agora informe seu *CPF* (somente números, ex: 12345678900):";
+
+pub const CPF_INVALIDO: &str =
+    "CPF inválido. Por favor, informe apenas os 11 dígitos numéricos (ex: 12345678900):";
+
+pub const CADASTRO_CONCLUIDO: &str =
+    "Cadastro realizado com sucesso!\n\nComo posso ajudar?\n\n1 - Agendar consulta\n2 - Cancelar consulta\n\nDigite o número da opção desejada.";
+
 pub const BOAS_VINDAS_MENU: &str =
     "Olá! Sou o AgendaBot.\n\nComo posso ajudar?\n\n1 - Agendar consulta\n2 - Cancelar consulta\n\nDigite o número da opção desejada.";
 

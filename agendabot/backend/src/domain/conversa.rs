@@ -5,6 +5,8 @@ use uuid::Uuid;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum EstadoConversa {
     Inicio,
+    ColetandoNome,
+    ColetandoCpf,
     Menu,
     EscolhendoHorario,
     Confirmando,
@@ -18,6 +20,8 @@ impl EstadoConversa {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Inicio => "INICIO",
+            Self::ColetandoNome => "COLETANDO_NOME",
+            Self::ColetandoCpf => "COLETANDO_CPF",
             Self::Menu => "MENU",
             Self::EscolhendoHorario => "ESCOLHENDO_HORARIO",
             Self::Confirmando => "CONFIRMANDO",
@@ -30,6 +34,8 @@ impl EstadoConversa {
 
     pub fn from_str_val(s: &str) -> Self {
         match s {
+            "COLETANDO_NOME" => Self::ColetandoNome,
+            "COLETANDO_CPF" => Self::ColetandoCpf,
             "MENU" => Self::Menu,
             "ESCOLHENDO_HORARIO" => Self::EscolhendoHorario,
             "CONFIRMANDO" => Self::Confirmando,

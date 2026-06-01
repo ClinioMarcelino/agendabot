@@ -8,9 +8,37 @@ pub use types::Slot;
 
 use crate::config::Config;
 use crate::error::AppError;
+use async_trait::async_trait;
 use auth::GoogleAuth;
 use chrono::Utc;
 use reqwest::Client;
+
+#[async_trait]
+pub trait CalendarService: Send + Sync {
+    async fn calcular_slots_livres(
+        &self,
+        config: &Config,
+        calendar_id: &str,
+        dias: i64,
+    ) -> Result<Vec<Slot>, AppError>;
+
+    async fn verificar_slot_livre(
+        &self,
+        slot: &Slot,
+        calendar_id: &str,
+        timezone: &str,
+    ) -> Result<bool, AppError>;
+
+    async fn criar_evento(
+        &self,
+        slot: &Slot,
+        nome_paciente: Option<&str>,
+        calendar_id: &str,
+        timezone: &str,
+    ) -> Result<String, AppError>;
+
+    async fn cancelar_evento(&self, event_id: &str, calendar_id: &str) -> Result<(), AppError>;
+}
 
 pub struct CalendarClient {
     http: Client,
@@ -25,8 +53,11 @@ impl CalendarClient {
             auth,
         })
     }
+}
 
-    pub async fn calcular_slots_livres(
+#[async_trait]
+impl CalendarService for CalendarClient {
+    async fn calcular_slots_livres(
         &self,
         config: &Config,
         calendar_id: &str,
@@ -48,7 +79,7 @@ impl CalendarClient {
         slots::calcular_slots_livres(config, &periodos_ocupados, agora, dias)
     }
 
-    pub async fn verificar_slot_livre(
+    async fn verificar_slot_livre(
         &self,
         slot: &Slot,
         calendar_id: &str,
@@ -71,7 +102,7 @@ impl CalendarClient {
         Ok(livre)
     }
 
-    pub async fn criar_evento(
+    async fn criar_evento(
         &self,
         slot: &Slot,
         nome_paciente: Option<&str>,
@@ -82,11 +113,7 @@ impl CalendarClient {
             .await
     }
 
-    pub async fn cancelar_evento(
-        &self,
-        event_id: &str,
-        calendar_id: &str,
-    ) -> Result<(), AppError> {
+    async fn cancelar_evento(&self, event_id: &str, calendar_id: &str) -> Result<(), AppError> {
         events::cancelar_evento(&self.http, &self.auth, event_id, calendar_id).await
     }
 }

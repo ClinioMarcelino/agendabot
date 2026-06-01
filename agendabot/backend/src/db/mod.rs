@@ -12,4 +12,4 @@ pub use conversa::{
     set_estado_conversa,
 };
 pub use log::inserir_log;
-pub use paciente::{buscar_paciente_por_numero, upsert_paciente};
+pub use paciente::{atualizar_nome, atualizar_nome_e_cpf, buscar_paciente_por_numero, upsert_paciente};
